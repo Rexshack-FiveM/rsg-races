@@ -161,10 +161,15 @@ CreateThread(function()
         local cfg = Config.Kinds[r.kind].blip
         if cfg then blips[i] = Race.blip(startOf(i), cfg, L('blip_' .. r.kind), true) end
     end
+    local i, lookAt = nil, 0 -- the start that is near, looked for twice a second
     while true do
-        local wait, i = 1000, nil
-        makeZones()
-        if loggedIn and not Race.run then i = here(50.0) end
+        local wait, now = 1000, GetGameTimer()
+        if now >= lookAt then
+            lookAt = now + 500
+            makeZones()
+            i = here(50.0)
+        end
+        if not loggedIn or Race.run then i = nil end
         if i then
             wait = 0
             local at, r = startOf(i), Config.Routes[i]
@@ -174,7 +179,10 @@ CreateThread(function()
             local near = #(vector2(pos.x, pos.y) - vector2(at.x, at.y)) < (water and 15.0 or IsPedInAnyVehicle(me, false) and 8.0 or 2.5) and math.abs(pos.z - at.z) < 8.0
             if near and not page and (water or IsPedInAnyVehicle(me, false) or not useTarget()) then
                 prompt('prompt_start', r.name)
-                if IsControlJustPressed(0, 38) then CreateThread(function() open(i) end) end
+                if IsControlJustPressed(0, 38) then
+                    local n = i
+                    CreateThread(function() open(n) end)
+                end
             end
         end
         Wait(wait)

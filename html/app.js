@@ -4,7 +4,7 @@ const hud = document.getElementById('hud')
 const count = document.getElementById('count')
 const S = { labels: {}, routes: [], config: {}, data: null, kind: 'all', route: 1, laps: 1, fee: 0, minutes: 5, boards: {}, busy: false }
 const KINDS = ['all', 'street', 'sea', 'offroad', 'bike', 'sky']
-let poll = null, clockTimer = null, countTimer = null
+let poll = null, clockTimer = null, countTimer = null, pressed = false
 
 const t = (key, ...args) => {
   let text = S.labels[key] ?? key
@@ -133,7 +133,6 @@ function openRace(o, r) {
       mine ? btn(t('leave'), () => ask('leave')) : null))
 }
 
-
 function setUp(r) {
   const here = S.data.here.includes(S.route), busy = !!S.data.mine
   const input = h('input', { type: 'number', id: 'fee', min: 0, max: S.config.maxFee, step: 50, value: S.fee, oninput: e => { S.fee = Math.max(0, Math.min(S.config.maxFee, Math.floor(Number(e.target.value) || 0))) } })
@@ -162,6 +161,7 @@ function leaderboard(r) {
 
 function draw() {
   if (!S.data) return
+  const active = [...root.querySelectorAll('button, input')].indexOf(document.activeElement), said = document.activeElement?.textContent
   const kept = [root.querySelector('.routes')?.scrollTop || 0, root.querySelector('.detail')?.scrollTop || 0]
   const races = Array.isArray(S.data.races) ? S.data.races : []
   S.data.here = Array.isArray(S.data.here) ? S.data.here : []
@@ -191,6 +191,8 @@ function draw() {
         leaderboard(r))))
   root.querySelector('.routes').scrollTop = kept[0]
   root.querySelector('.detail').scrollTop = kept[1]
+  const again = active >= 0 && root.querySelectorAll('button, input')[active] // the keyboard stays where it was
+  if (again && again.textContent === said) again.focus({ preventScroll: true })
 }
 
 /* ------------------------------------------------------------ the panel */
@@ -227,8 +229,10 @@ window.addEventListener('message', ({ data }) => {
     pick(data.route || (first && first.route) || 1)
     root.querySelector('.route[aria-current=true]')?.scrollIntoView({ block: 'nearest' })
     clearInterval(poll)
-    // Not while somebody types a fee: drawing again would take the field away.
-    poll = setInterval(() => { if (document.activeElement?.id !== 'fee' && !S.busy) refresh() }, 3000)
+    // Not while somebody types a fee or presses a button: drawing again would take it away.
+    poll = setInterval(() => { if (document.activeElement?.id !== 'fee' && !S.busy && !pressed) refresh() }, 3000)
   }
 })
+window.addEventListener('pointerdown', () => { pressed = true })
+for (const ev of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(ev, () => { pressed = false })
 window.addEventListener('keydown', e => { if (e.key === 'Escape' && !root.hidden) close() })

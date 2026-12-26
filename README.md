@@ -31,6 +31,10 @@ Nothing has been tested in game yet. See "To check in game" in DOCS.md.
 ## Discord log
 Channel `races`: `set rsg_webhook_races "https://discord.com/api/webhooks/..."` in server.cfg (or the default `set rsg_webhook`). Logged: results of races with an entry fee, new records and the staff command, and races that were set up when `Config.LogHosted` is on (`Config.LogHosted`, `LogResults`, `LogRecords`, `LogAdmin`).
 
+## 1.0.1: fixes
+- The page keeps the keyboard where it was, and no longer swallows a click, when it refreshes itself every 3 seconds.
+- Less work for the game while standing near a start.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store
