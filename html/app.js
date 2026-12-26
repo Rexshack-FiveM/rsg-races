@@ -168,6 +168,7 @@ function draw() {
   const list = S.routes.map((r, i) => [r, i + 1]).filter(([r]) => S.kind === 'all' || r.kind === S.kind)
   const r = cur(), o = races.find(x => x.route === S.route)
   const notes = [r.illegal ? t('note_illegal') : t('note_legal'), t('need_' + r.kind)]
+  const toasts = [...root.querySelectorAll('.toast')] // a message stays when the page is drawn again
   root.replaceChildren(
     h('header', { class: 'head' }, h('span', { class: 'logo' }, icon(FLAG)), h('h1', { text: t('title') }), h('button', { class: 'x', title: t('close'), 'aria-label': t('close'), onclick: close }, icon(CLOSE))),
     h('nav', { class: 'tabs', role: 'tablist' }, KINDS.map(k => h('button', { class: 'btn', role: 'tab', text: t('kind_' + k), 'aria-selected': String(S.kind === k), onclick: () => {
@@ -188,7 +189,7 @@ function draw() {
         h('p', { class: 'help', text: notes.join(' ') }),
         o ? openRace(o, r) : null,
         !o || !S.data.mine ? (o ? null : setUp(r)) : null,
-        leaderboard(r))))
+        leaderboard(r))), ...toasts)
   root.querySelector('.routes').scrollTop = kept[0]
   root.querySelector('.detail').scrollTop = kept[1]
   const again = active >= 0 && root.querySelectorAll('button, input')[active] // the keyboard stays where it was

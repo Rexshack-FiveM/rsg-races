@@ -35,6 +35,9 @@ Channel `races`: `set rsg_webhook_races "https://discord.com/api/webhooks/..."` 
 - The page keeps the keyboard where it was, and no longer swallows a click, when it refreshes itself every 3 seconds.
 - Less work for the game while standing near a start.
 
+## 1.0.2: fix
+Messages at the bottom of the page stay for 3.5 seconds instead of disappearing at once.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store
