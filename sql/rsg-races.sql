@@ -1,0 +1,2 @@
+-- rsg-races creates this table by itself (Config.AutoDatabase). Import it by hand only when that is off.
+CREATE TABLE IF NOT EXISTS rsg_races_records (route VARCHAR(20) NOT NULL, laps TINYINT UNSIGNED NOT NULL DEFAULT 1, citizenid VARCHAR(20) NOT NULL, name VARCHAR(60) NOT NULL, time INT UNSIGNED NOT NULL, vehicle INT UNSIGNED NOT NULL DEFAULT 0, created INT UNSIGNED NOT NULL, PRIMARY KEY (route, laps, citizenid), KEY best (route, laps, time));
